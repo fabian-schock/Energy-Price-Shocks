@@ -6,3 +6,4 @@
 .DS_Store
 .quarto
 data/figaro raw/
+scripts/data/OBSOLETE_Script_GetInputOutput.R
