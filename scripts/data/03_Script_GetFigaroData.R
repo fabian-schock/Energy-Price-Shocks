@@ -32,14 +32,10 @@ process_figaro <- function(file_path) {
     variable.name = "year",
     value.name = "value"
   )
-  
-<<<<<<< HEAD
+
 
   # 3. Aggregation mit 0,5-Gewichtung für CPA_B
 
-=======
-  # 3. Aggregation mit 0,8-Gewichtung für CPA_B
->>>>>>> 6f4e7e5586d4ce6e031b4efabe5491b55f48ac80
   df <- df[
     ,
     .(
@@ -73,12 +69,8 @@ process_figaro <- function(file_path) {
 }
 
 # 5. Alle FIGARO-Dateien verarbeiten
-<<<<<<< HEAD
-
 figaro_files <- paste0("data/figaro raw/estat_naio_10_fcp_ip", 1:4, ".tsv")
-=======
-figaro_files <- paste0("data/figaro/estat_naio_10_fcp_ip", 1:4, ".tsv")
->>>>>>> 6f4e7e5586d4ce6e031b4efabe5491b55f48ac80
+
 
 figaro_sectors <- map_dfr(figaro_files, process_figaro) %>%
   mutate(year = as.integer(as.character(year))) %>%
@@ -102,7 +94,7 @@ figaro <- bind_rows(figaro_sectors, figaro_totals) %>%
 
 
 # 7. Daten speichern
-write_csv(figaro, "data/FIGARO_Energy_Panel_2010_2024.csv")
-write_csv2(figaro, "data/ger_FIGARO_Energy_Panel_2010_2024.csv")
+write_csv(figaro, "outputs/datasets/FIGARO_Energy_Panel_2010_2024.csv")
+write_csv2(figaro, "outputs/datasets/ger_FIGARO_Energy_Panel_2010_2024.csv")
 
 rm(figaro_sectors, figaro_totals)

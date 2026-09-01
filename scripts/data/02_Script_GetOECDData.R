@@ -246,17 +246,6 @@ energy_panel <- energy_panel %>%
     year
   ) %>%
   filter(country %in% eu27)
-<<<<<<< HEAD
-=======
-
-# Save the final dataset
-
-
-
-
-## Add rows for "total" for each country
->>>>>>> 6f4e7e5586d4ce6e031b4efabe5491b55f48ac80
-
 
 
 
@@ -279,8 +268,7 @@ oecd_sectors <- energy_panel %>%
   )
 
 rm(energy_panel)
-<<<<<<< HEAD
-=======
+
 
 oecd_sectors = oecd_sectors %>%
   mutate(year = as.integer(year)) %>%
@@ -321,7 +309,7 @@ oecd <- bind_rows(oecd_sectors, oecd_totals) %>%
 write_csv(
   oecd,
   file.path(
-    "data",
+    "outputs/datasets",
     "OECD_energy_panel_EU27_1995_2022.csv"
   )
 )
@@ -329,63 +317,7 @@ write_csv(
 saveRDS(
   oecd,
   file.path(
-    "data",
-    "OECD_energy_panel_EU27_1995_2022.rds"
-  )
-)
-
-rm(oecd_sectors, oecd_totals)
-
->>>>>>> 6f4e7e5586d4ce6e031b4efabe5491b55f48ac80
-
-oecd_sectors = oecd_sectors %>%
-  mutate(year = as.integer(year)) %>%
-  rename(en_exp_usd = energy_expenses) %>% 
-  rename(int_exp_usd = intermediate_expenses) %>%
-  left_join(usd_eur_prc,
-            by = join_by(year)) %>%
-  rename(xc = `US dollar/Euro ECB reference exchange rate (EXR.A.USD.EUR.SP00.A)`) %>%
-  mutate(en_exp_eur = en_exp_usd / xc,
-         int_exp_eur = int_exp_usd / xc) %>%
-  select(-int_exp_usd, -en_exp_usd)
-    
-
-
-oecd_totals <- oecd_sectors %>%
-  group_by(country, year) %>%
-  summarise(
-    sector = "Total",
-    en_exp_eur = sum(en_exp_eur, na.rm = TRUE),
-    int_exp_eur = sum(int_exp_eur, na.rm = TRUE),
-    energy_share = en_exp_eur / int_exp_eur,
-    .groups = "drop"
-  )
-
-
-oecd <- bind_rows(oecd_sectors, oecd_totals) %>%
-  mutate(
-    country = iso3_to_eurostat[country],
-    year = as.integer(year)
-  ) %>%
-  arrange(country, year, sector) %>%
-  select(-xc) %>%
-  rename(En_Sh_OECD = energy_share)
-
-
-
-
-write_csv(
-  oecd,
-  file.path(
-    "data",
-    "OECD_energy_panel_EU27_1995_2022.csv"
-  )
-)
-
-saveRDS(
-  oecd,
-  file.path(
-    "data",
+    "outputs/datasets",
     "OECD_energy_panel_EU27_1995_2022.rds"
   )
 )

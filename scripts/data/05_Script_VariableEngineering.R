@@ -2,7 +2,7 @@ library(tidyverse)
 library(plm)
 
 #Read Data
-complete_base <- read_csv("data/complete base.csv") %>%
+complete_base <- read_csv("outputs/datasets/complete base.csv") %>%
   arrange(country, sector, year)
 
 
@@ -60,3 +60,19 @@ complete <- ready_decomp
 ready_decomp <- ready_decomp |>
   select(country, sector, year, g_Q, g_Y, g_K, g_L, g_E, s_K_F, s_K_O, s_L, s_E_F, s_E_O, s_M_F, s_M_O, Q_n, Y_n, E_n_F, E_n_O, M_n_F, M_n_O)
 
+
+write_csv(
+  complete,
+  file.path(
+    "outputs/datasets",
+    "complete dataset.csv"
+  )
+)
+
+write_csv(
+  ready_decomp,
+  file.path(
+    "outputs/datasets",
+    "ready for decomposition.csv"
+  )
+)

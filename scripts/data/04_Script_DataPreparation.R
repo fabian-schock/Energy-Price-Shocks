@@ -229,7 +229,6 @@ remove(no_nrg_wide_aggr, En_Int_prc, nrg_bal_aggr)
 remove(no_nrg_wide_aggr, En_Int_prc, nrg_bal_aggr)
 
 
-<<<<<<< HEAD
 complete_base <- wide_aggr_noNAs |>
   left_join(
     figaro |> select(year, country, sector, En_Sh_FIGARO),
@@ -245,7 +244,7 @@ complete_base <- wide_aggr_noNAs |>
 write_csv(
   complete_base,
   file.path(
-    "data",
+    "outputs/datasets",
     "complete base.csv"
   )
 )
@@ -253,42 +252,7 @@ write_csv(
 saveRDS(
   complete_base,
   file.path(
-    "data",
+    "outputs/datasets",
     "complete base.rds"
   )
 )
-  
-
-
-
-
-=======
-wide_aggr[wide_aggr == 0] <- NA
-
-wide_aggr_noNAs <- wide_aggr |>
-  mutate(P_Y = Y_n / Y_r) |>
-  #mutate(P_Q_Avg = )
-  select(-K_gr, -QI_r) |>
-  mutate(Q_r = coalesce(Q_r, Q_n / P_Y))
-
-
-
-complete_base <- wide_aggr_noNAs |>
-  left_join(
-    figaro |> select(year, country, sector, En_Sh_FIGARO),
-    by = join_by(year, country, sector)
-  ) |>
-  left_join(
-    oecd |> select(year, country, sector, En_Sh_OECD),
-    by = join_by(year, country, sector)
-  ) |>
-  filter(!country %in% c("MT", "DK"))
-  
-
-
-
-
-  
-#metadaten?
-#calcs
->>>>>>> 6f4e7e5586d4ce6e031b4efabe5491b55f48ac80
