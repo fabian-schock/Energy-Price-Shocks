@@ -286,7 +286,7 @@ oecd_sectors = oecd_sectors %>%
 oecd_totals <- oecd_sectors %>%
   group_by(country, year) %>%
   summarise(
-    sector = "Total",
+    sector = "TOTAL",
     en_exp_eur = sum(en_exp_eur, na.rm = TRUE),
     int_exp_eur = sum(int_exp_eur, na.rm = TRUE),
     energy_share = en_exp_eur / int_exp_eur,

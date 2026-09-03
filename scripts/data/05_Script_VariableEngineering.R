@@ -6,7 +6,6 @@ complete_base <- read_csv("outputs/datasets/complete base.csv") %>%
   arrange(country, sector, year)
 
 
-
 #Calculate E and M nominal (FIGARO vs. OECD)
 complete <- complete_base |>
   mutate(E_n_F = QI_n * En_Sh_FIGARO,
@@ -29,6 +28,7 @@ complete <- complete |>
          P_G_r = P_G_n / P_Q)
 
 
+
 #Panel
 complete$panel_id <- paste(complete$country, complete$sector, sep = "_")
 ready_decomp <- pdata.frame(complete, index = c("panel_id", "year"))
@@ -41,24 +41,29 @@ ready_decomp$g_L <- diff(log(ready_decomp$L))
 ready_decomp$g_E <- diff(log(ready_decomp$E_phy))
 
 
-#Calculate Income Shares s
-ready_decomp$s_L   <- lag(ready_decomp$D_n / ready_decomp$Q_n)
+#Calculate Income Shares s (Törnqvist-Average)
+ready_decomp$s_L   <- ((ready_decomp$D_n / ready_decomp$Q_n) + lag(ready_decomp$D_n / ready_decomp$Q_n)) / 2
 
-ready_decomp$s_E_F <- lag(ready_decomp$E_n_F / ready_decomp$Q_n)
-ready_decomp$s_E_O <- lag(ready_decomp$E_n_O / ready_decomp$Q_n)
+ready_decomp$s_E_F <- ((ready_decomp$E_n_F / ready_decomp$Q_n) + lag(ready_decomp$E_n_F / ready_decomp$Q_n)) / 2
+ready_decomp$s_E_O <- ((ready_decomp$E_n_O / ready_decomp$Q_n) + lag(ready_decomp$E_n_O / ready_decomp$Q_n)) / 2
 
-ready_decomp$s_M_F <- lag(ready_decomp$M_n_F / ready_decomp$Q_n)
-ready_decomp$s_M_O <- lag(ready_decomp$M_n_O / ready_decomp$Q_n)
+ready_decomp$s_M_F <- ((ready_decomp$M_n_F / ready_decomp$Q_n) + lag(ready_decomp$M_n_F / ready_decomp$Q_n)) / 2
+ready_decomp$s_M_O <- ((ready_decomp$M_n_O / ready_decomp$Q_n) + lag(ready_decomp$M_n_O / ready_decomp$Q_n)) / 2
+
 
 ready_decomp$s_K_F <- 1 - (ready_decomp$s_L + ready_decomp$s_E_F + ready_decomp$s_M_F)
 ready_decomp$s_K_O <- 1 - (ready_decomp$s_L + ready_decomp$s_E_O + ready_decomp$s_M_O)
 
 
+
+
 #Defining different data sets
-complete <- ready_decomp
+complete <- ready_decomp |>
+  filter(as.integer(as.character(year)) > 1999)
 
 ready_decomp <- ready_decomp |>
-  select(country, sector, year, g_Q, g_Y, g_K, g_L, g_E, s_K_F, s_K_O, s_L, s_E_F, s_E_O, s_M_F, s_M_O, Q_n, Y_n, E_n_F, E_n_O, M_n_F, M_n_O)
+  select(country, sector, year, g_Q, g_Y, g_K, g_L, g_E, s_K_F, s_K_O, s_L, s_E_F, s_E_O, s_M_F, s_M_O, Q_n, Y_n, Y_r, E_n_F, E_n_O, M_n_F, M_n_O) |>
+  filter(as.integer(as.character(year)) > 1999)
 
 
 write_csv(
@@ -76,3 +81,4 @@ write_csv(
     "ready for decomposition.csv"
   )
 )
+

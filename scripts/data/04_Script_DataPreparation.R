@@ -256,3 +256,4 @@ saveRDS(
     "complete base.rds"
   )
 )
+gc()

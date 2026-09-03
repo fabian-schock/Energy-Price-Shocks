@@ -80,7 +80,7 @@ figaro_sectors <- map_dfr(figaro_files, process_figaro) %>%
 figaro_totals <- figaro_sectors %>%
   group_by(country, year) %>%
   summarise(
-    sector = "Total",
+    sector = "TOTAL",
     energy = sum(energy, na.rm = TRUE),
     total = sum(total, na.rm = TRUE),
     energy_share = if_else(total != 0, energy / total, NA_real_),

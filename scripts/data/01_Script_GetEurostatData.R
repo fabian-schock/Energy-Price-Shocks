@@ -1,5 +1,3 @@
-#Stand 30.08 03:24
-
 #Libraries
 library(eurostat)
 library(tidyverse)
@@ -50,6 +48,8 @@ K_raw <- get_eurostat(
   )
 ) %>%
   select(-freq)
+
+#Check Republic randomly dropped out at 02/09
 
 
 L_raw <- get_eurostat(
