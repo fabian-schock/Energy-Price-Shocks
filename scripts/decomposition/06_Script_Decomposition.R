@@ -10,11 +10,13 @@ ready_decomp$panel_id <- paste(ready_decomp$country, ready_decomp$sector, sep = 
 ready_decomp <- pdata.frame(ready_decomp, index =  c("panel_id", "year"))
 
 
+
 #National factor decomposition --> OECD and FIGARO
 national_factor_decomp <- ready_decomp |>
   filter(sector == "TOTAL",
          country != "CZ",
          as.integer(as.character(year)) > 2000)
+
 
  #OECD
 n_f_d_O <- national_factor_decomp |>
@@ -78,7 +80,6 @@ output_national_factorial_decomposition_FIGARO <-
 #National sector decomposition
 
 
-
 sector_data <- ready_decomp |>
   as.data.frame() |> 
   filter(sector != "TOTAL", country != "CZ") |>
@@ -124,10 +125,6 @@ output_national_sectoral_decomposition <- sector_data |>
   select(-check, -dfl) |>
   pdata.frame(index =  c("country", "year"))
   
-
-
-
-
 
 
 
@@ -202,4 +199,20 @@ rm(n_f_d_F, n_f_d_O, national_factor_decomp, national_Y, national_Y_lag, ready_d
 
 write.csv(output_national_sectoral_decomposition,
           file.path("outputs/decomposition",
-                    "National Sectoral Decomposition"))
+                    "National Sector Decomposition.csv"))
+
+write.csv(output_national_factorial_decomposition_FIGARO,
+          file.path("outputs/decomposition",
+                    "National Factor Decomposition FIGARO.csv"))
+
+write.csv(output_national_factorial_decomposition_OECD,
+          file.path("outputs/decomposition",
+                    "National Factor Decomposition OECD.csv"))
+
+write.csv(output_sectoral_factorial_decomposition_FIGARO,
+          file.path("outputs/decomposition",
+                    "Sector Decomposition FIGARO.csv"))
+
+write.csv(output_sectoral_factorial_decomposition_OECD,
+          file.path("outputs/decomposition",
+                    "Sector Decomposition OECD.csv"))
