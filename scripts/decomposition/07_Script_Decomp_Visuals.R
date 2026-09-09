@@ -393,7 +393,11 @@ gd_all_inputs_line <- ggplot(df_em_avg, aes(x = year_num, y = contribution, colo
 gd_all_inputs_line
 
 
+<<<<<<< HEAD
 #Untereinander decomp zeigen ("in D verschieden aber sonst fast gleich)
+=======
+#Untereinander decomp zeigen
+>>>>>>> 4880b0938dba0b9b7bc35bacf76f97ac333d79f9
 
 #sector D Decomp-Unterschiede zeigen (danach?)
 gd_de_2022_figaro <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2022)), aes(x = sector)) +
