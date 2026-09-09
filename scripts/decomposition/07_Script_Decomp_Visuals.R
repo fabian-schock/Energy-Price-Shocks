@@ -393,7 +393,6 @@ gd_all_inputs_line <- ggplot(df_em_avg, aes(x = year_num, y = contribution, colo
 gd_all_inputs_line
 
 
-
 #Untereinander decomp zeigen ("in D verschieden aber sonst fast gleich)
 
 
