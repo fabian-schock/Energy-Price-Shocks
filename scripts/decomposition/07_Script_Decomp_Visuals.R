@@ -129,6 +129,29 @@ dc_sec_fac_OECD <- read_csv("outputs/decomposition/Sector Decomposition OECD.csv
     ))
   )
 
+dc_sec_fac_comb <- read_csv("outputs/decomposition/Sector Decomposition Combined.csv") %>%
+  pivot_longer(
+    cols = starts_with("c_"),
+    names_to = "component",
+    values_to = "contribution"
+  ) %>%
+  mutate(
+    component = case_when(
+      component == "c_TFP" ~ "TFP",
+      component == "c_K"   ~ "Capital",
+      component == "c_L"   ~ "Labour",
+      component == "c_E"   ~ "Energy input",
+      component == "c_M"   ~ "Material/Services input"
+    ),
+    component = factor(component, levels = c(
+      "TFP", 
+      "Capital", 
+      "Labour", 
+      "Energy input", 
+      "Material/Services input"
+    ))
+  )
+
 
 dc_nat_fac_FIGARO <- read_csv("outputs/decomposition/National Factor Decomposition FIGARO.csv") %>%
   pivot_longer(
@@ -176,7 +199,28 @@ dc_nat_fac_OECD <- read_csv("outputs/decomposition/National Factor Decomposition
     ))
   )
 
-
+dc_nat_fac_comb <- read_csv("outputs/decomposition/National Factor Decomposition Combined.csv") %>%
+  pivot_longer(
+    cols = starts_with("c_"),
+    names_to = "component",
+    values_to = "contribution"
+  ) %>%
+  mutate(
+    component = case_when(
+      component == "c_TFP" ~ "TFP",
+      component == "c_K"   ~ "Capital",
+      component == "c_L"   ~ "Labour",
+      component == "c_E"   ~ "Energy input",
+      component == "c_M"   ~ "Material/Services input"
+    ),
+    component = factor(component, levels = c(
+      "TFP", 
+      "Capital", 
+      "Labour", 
+      "Energy input", 
+      "Material/Services input"
+    ))
+  )
 
 
 #===================================================
@@ -186,8 +230,8 @@ dc_nat_fac_OECD <- read_csv("outputs/decomposition/National Factor Decomposition
 #General
 #-------
 
-#Factor Timeline Germany
-gd_de_fac_figaro <- ggplot((dc_nat_fac_FIGARO |> filter(country == "DE")), aes(x = year)) +
+#Factor Timeline Germany 01-24
+gd_de_fac <- ggplot((dc_nat_fac_comb |> filter(country == "DE")), aes(x = year)) +
   geom_col(aes(y = contribution, fill = component), width = 0.6) +
   geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
   geom_errorbar(
@@ -199,18 +243,18 @@ gd_de_fac_figaro <- ggplot((dc_nat_fac_FIGARO |> filter(country == "DE")), aes(x
     subtitle = "Contribution by factor, line = total national output growth",
     x = "Year",
     y = "Contribution in PP",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv",
+    caption = "Data in outputs/decomposition/National Factor Decomposition Combined.csv",
     fill = NULL
   ) +
   theme_decomposition() +
   guides(fill = guide_legend())
 
-gd_de_fac_figaro
+gd_de_fac
 
 
 
-#Factor Timeline Poland
-gd_pl_fac_figaro <- ggplot((dc_nat_fac_FIGARO |> filter(country == "PL")), aes(x = year)) +
+#Factor Timeline Poland 01-24
+gd_pl_fac <- ggplot((dc_nat_fac_comb |> filter(country == "PL")), aes(x = year)) +
   geom_col(aes(y = contribution, fill = component), width = 0.6) +
   geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
   geom_errorbar(
@@ -222,17 +266,17 @@ gd_pl_fac_figaro <- ggplot((dc_nat_fac_FIGARO |> filter(country == "PL")), aes(x
     subtitle = "Contribution by factor, line = total national output growth",
     x = "Year",
     y = "Contribution in PP",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv",
+    caption = "Data in outputs/decomposition/National Factor Decomposition Combined.csv",
     fill = NULL
   ) +
   theme_decomposition() +
   guides(fill = guide_legend())
 
-gd_pl_fac_figaro
+gd_pl_fac
 
 
-#Factor Timeline Avg
-gd_avg_fac <- ggplot((dc_nat_fac_FIGARO |> group_by(year, component) |>
+#Factor Timeline Avg 01-24
+gd_avg_fac <- ggplot((dc_nat_fac_comb |> group_by(year, component) |>
                               summarise(contribution = mean(contribution, na.rm = TRUE), g_Y = mean(g_Y), .groups = "drop")), aes(x = year)) +
   geom_col(aes(y = contribution, fill = component), width = 0.6) +
   geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
@@ -241,11 +285,11 @@ gd_avg_fac <- ggplot((dc_nat_fac_FIGARO |> group_by(year, component) |>
   scale_fill_manual(values = factor_colors) +
   scale_y_continuous(labels = scales::percent) +
   labs(
-    title = "Yearly growth decomposition by factor, Unweighted Country Average",
+    title = "Yearly growth decomposition by factor, Country Average",
     subtitle = "Contribution by factor, line = total national output growth",
     x = "Year",
     y = "Contribution in PP",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv",
+    caption = "Data in outputs/decomposition/National Factor Decomposition Combined.csv",
     fill = NULL
   ) +
   theme_decomposition() +
@@ -262,8 +306,8 @@ country_names <- c(
   "IT" = "Italy"
 )
 
-gd_4countries_figaro <- ggplot(
-  dc_nat_fac_FIGARO %>% 
+gd_4countries <- ggplot(
+  dc_nat_fac_comb %>% 
     filter(country %in% c("DE", "PL", "FR", "IT")) %>% 
     mutate(
       year_num = as.numeric(as.character(year)),
@@ -301,7 +345,7 @@ gd_4countries_figaro <- ggplot(
     subtitle = "Contribution by factor, line = total national output growth",
     x = "Year",
     y = "Contribution in PP",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv",
+    caption = "Data in outputs/decomposition/National Factor Decomposition Combined.csv",
     fill = NULL
   ) +
   theme_decomposition() +
@@ -313,11 +357,11 @@ gd_4countries_figaro <- ggplot(
   ) +
   guides(fill = guide_legend(nrow = 1))
 
-gd_4countries_figaro
+gd_4countries
 
 
 
-#E Input Verlauf zeigen
+#E Input Verlauf zeigen (nur Figaro)
 gd_E_line <- ggplot(dc_nat_fac_FIGARO %>%
                       filter(component == "Energy input") %>% group_by(year, component) %>%
                       summarise(contribution = mean(contribution, na.rm = TRUE), .groups = "drop"), aes(x = year, y = contribution, color = component)) +
@@ -393,94 +437,6 @@ gd_all_inputs_line <- ggplot(df_em_avg, aes(x = year_num, y = contribution, colo
 gd_all_inputs_line
 
 
-#Untereinander decomp zeigen ("in D verschieden aber sonst fast gleich)
-
-
-#sector D Decomp-Unterschiede zeigen (danach?)
-gd_de_2022_figaro <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2022)), aes(x = sector)) +
-  geom_col(aes(y = contribution, fill = component), width = 0.6) +
-  geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
-  geom_errorbar(
-    aes(ymin = g_Y, ymax = g_Y), width = 0.6, color = "black", linewidth = 0.8) +
-  scale_fill_manual(values = factor_colors) +
-  scale_y_continuous(labels = scales::percent) +
-  labs(
-    title = "Sectoral growth decomposition in Germany (2022), FIGARO",
-    subtitle = "Contribution by factor, line = total sector output growth",
-    x = "Sector",
-    y = "Contribution in PP",
-    caption = "Data in outputs/decomposition/Sector Decomposition FIGARO.csv",
-    fill = NULL
-  ) +
-  theme_decomposition() +
-  guides(fill = guide_legend())
-
-gd_de_2022_figaro
-
-
-gd_de_2022_oecd <- ggplot((dc_sec_fac_OECD |> filter(country == "DE", year == 2022)), aes(x = sector)) +
-  geom_col(aes(y = contribution, fill = component), width = 0.6) +
-  geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
-  geom_errorbar(
-    aes(ymin = g_Y, ymax = g_Y), width = 0.6, color = "black", linewidth = 0.8) +
-  scale_fill_manual(values = factor_colors) +
-  scale_y_continuous(labels = scales::percent) +
-  labs(
-    title = "Sectoral growth decomposition in Germany (2022), OECD",
-    subtitle = "Contribution by factor, line = total sector output growth",
-    x = "Sector",
-    y = "Contribution in PP",
-    caption = "Data in outputs/decomposition/Sector Decomposition OECD.csv",
-    fill = NULL
-  ) +
-  theme_decomposition() +
-  guides(fill = guide_legend())
-
-gd_de_2022_oecd
-
-
-
-
-#E Input Timeline
-df_em_avg <- bind_rows(
-  dc_nat_fac_FIGARO %>% mutate(source = "FIGARO"),
-  dc_nat_fac_OECD   %>% mutate(source = "OECD")
-) %>%
-  filter(component == "Energy input") %>%
-  group_by(source, year, component) %>%
-  summarise(
-    contribution = mean(contribution, na.rm = TRUE),
-    .groups = "drop"
-  ) %>%
-  mutate(year_num = as.numeric(as.character(year)))
-
-comp_colors <- c("FIGARO" = "#E9C46A", "OECD" = "#872659")
-
-gd_all_inputs_line <- ggplot(df_em_avg, aes(x = year_num, y = contribution, color = source)) +
-  geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2) +
-  scale_color_manual(values = comp_colors) +
-  scale_y_continuous(labels = scales::percent) +
-  scale_x_continuous(
-    breaks = seq(
-      min(df_em_avg$year_num), 
-      max(df_em_avg$year_num), 
-      by = 2
-    )
-  ) +
-  labs(
-    title = "Energy Input Contribution by Source (Country Average)",
-    subtitle = "Comparing average FIGARO vs. OECD trajectories for Energy inputs",
-    x = "Year",
-    y = "Contribution in PP (Mean)",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv & National Factor Decomposition OECD.csv",
-    color = NULL
-  ) +
-  theme_decomposition() +
-  guides(color = guide_legend(nrow = 1))
-
-gd_all_inputs_line
 
 
 #Dataset Splice
@@ -535,7 +491,6 @@ gd_e_spliced_line
 
 
 
-#combined decomp zeigen, erklären dass für regressionen genutzt aber robustness checks mit figaro only
 
 #regression in anderem script
 

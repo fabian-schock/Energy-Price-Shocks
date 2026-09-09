@@ -80,30 +80,33 @@ output_national_factorial_decomposition_FIGARO <-
 #National sector decomposition
 
 
-sector_data <- ready_decomp |>
+sector_growth <- ready_decomp |>
   as.data.frame() |> 
   filter(sector != "TOTAL", country != "CZ") |>
-  select(country, year, sector, Y_r, g_Y) |>
+  select(country, year, sector, g_Y)
+
+
+sector_weights <- ready_decomp |>
+  as.data.frame() |> 
+  filter(sector != "TOTAL", country != "CZ") |>
+  select(country, year, sector, Y_n) |>
   group_by(country, sector) |>
-  mutate(Y_r_lag = dplyr::lag(Y_r, n = 1)) |>
-  ungroup()
-
-
-national_Y <- sector_data |>
+  mutate(Y_n_lag = dplyr::lag(Y_n, n = 1)) |>
+  ungroup() |>
   group_by(country, year) |>
-  summarise(Y_national = sum(Y_r, na.rm = TRUE), .groups = "drop")
+  mutate(Y_national = sum(Y_n, na.rm = TRUE)) |>
+  mutate(Y_national_lag = dplyr::lag(Y_national, n = 1),
+         w = ((Y_n_lag / Y_national_lag) + (Y_n / Y_national)) / 2) |>
+  ungroup() |>
+  mutate(Y_national_lag = dplyr::lag(Y_national, n = 1),
+         w = ((Y_n_lag / Y_national_lag) + (Y_n / Y_national)) / 2)
+  
 
-national_Y_lag <- sector_data |>
-  group_by(country, year) |>
-  summarise(Y_national_lag = sum(Y_r_lag, na.rm = TRUE), .groups = "drop")
 
-
-
-output_national_sectoral_decomposition <- sector_data |>
-  left_join(national_Y, by = c("country", "year")) |>
-  left_join(national_Y_lag, by = c("country", "year")) |>
+output_national_sectoral_decomposition <- sector_growth |>
+  left_join(sector_weights, by = c("country", "year", "sector")) |>
   filter(as.integer(as.character(year)) > 2000) |>
-  mutate(c_Y_i = g_Y * ((Y_r_lag / Y_national_lag) + (Y_r / Y_national)) / 2) |>
+  mutate(c_Y_i = g_Y * w) |>
   select(country, year, sector, c_Y_i) |>
   pivot_wider(
     names_from = sector,
@@ -194,7 +197,7 @@ output_sectoral_factorial_decomposition_FIGARO <-
   output_sectoral_factorial_decomposition_FIGARO |>
   select(country, year, sector, g_Y, c_K, c_L, c_E, c_M, c_TFP)
 
-rm(n_f_d_F, n_f_d_O, national_factor_decomp, national_Y, national_Y_lag, ready_decomp, s_f_d_F, s_f_d_O, sector_data, sectoral_factor_decomp)
+rm(n_f_d_F, n_f_d_O, national_factor_decomp, ready_decomp, s_f_d_F, s_f_d_O, sector_growth, sector_weights, sectoral_factor_decomp)
 
 
 write.csv(output_national_sectoral_decomposition,
@@ -216,3 +219,46 @@ write.csv(output_sectoral_factorial_decomposition_FIGARO,
 write.csv(output_sectoral_factorial_decomposition_OECD,
           file.path("outputs/decomposition",
                     "Sector Decomposition OECD.csv"))
+
+#-----------------------
+#Combine OECD and FIGARO
+#-----------------------
+
+# Combined National Factor Decomposition (OECD bis 2015, FIGARO ab 2016)
+output_national_factorial_decomposition_combined <- bind_rows(
+  output_national_factorial_decomposition_OECD |> 
+    as.data.frame() |> 
+    filter(as.numeric(as.character(year)) <= 2015),
+  output_national_factorial_decomposition_FIGARO |> 
+    as.data.frame() |> 
+    filter(as.numeric(as.character(year)) >= 2016)
+) |> 
+  arrange(country, year)
+
+
+# Combined Sectoral Factor Decomposition (OECD bis 2015, FIGARO ab 2016)
+output_sectoral_factorial_decomposition_combined <- bind_rows(
+  output_sectoral_factorial_decomposition_OECD |> 
+    as.data.frame() |> 
+    filter(as.numeric(as.character(year)) <= 2015),
+  output_sectoral_factorial_decomposition_FIGARO |> 
+    as.data.frame() |> 
+    filter(as.numeric(as.character(year)) >= 2016)
+) |> 
+  arrange(country, sector, year)
+
+
+# Export der kombinierten Datensätze
+write.csv(output_national_factorial_decomposition_combined,
+          file.path("outputs/decomposition",
+                    "National Factor Decomposition Combined.csv"),
+          row.names = FALSE)
+
+write.csv(output_sectoral_factorial_decomposition_combined,
+          file.path("outputs/decomposition",
+                    "Sector Decomposition Combined.csv"),
+          row.names = FALSE)
+
+
+
+

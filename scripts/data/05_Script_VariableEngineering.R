@@ -42,13 +42,13 @@ ready_decomp$g_E <- diff(log(ready_decomp$E_phy))
 
 
 #Calculate Income Shares s (Törnqvist-Average)
-ready_decomp$s_L   <- ((ready_decomp$D_n / ready_decomp$Q_n) + lag(ready_decomp$D_n / ready_decomp$Q_n)) / 2
+ready_decomp$s_L   <- ((ready_decomp$D_n / ready_decomp$Q_n) + plm::lag(ready_decomp$D_n / ready_decomp$Q_n)) / 2
 
-ready_decomp$s_E_F <- ((ready_decomp$E_n_F / ready_decomp$Q_n) + lag(ready_decomp$E_n_F / ready_decomp$Q_n)) / 2
-ready_decomp$s_E_O <- ((ready_decomp$E_n_O / ready_decomp$Q_n) + lag(ready_decomp$E_n_O / ready_decomp$Q_n)) / 2
+ready_decomp$s_E_F <- ((ready_decomp$E_n_F / ready_decomp$Q_n) + plm::lag(ready_decomp$E_n_F / ready_decomp$Q_n)) / 2
+ready_decomp$s_E_O <- ((ready_decomp$E_n_O / ready_decomp$Q_n) + plm::lag(ready_decomp$E_n_O / ready_decomp$Q_n)) / 2
 
-ready_decomp$s_M_F <- ((ready_decomp$M_n_F / ready_decomp$Q_n) + lag(ready_decomp$M_n_F / ready_decomp$Q_n)) / 2
-ready_decomp$s_M_O <- ((ready_decomp$M_n_O / ready_decomp$Q_n) + lag(ready_decomp$M_n_O / ready_decomp$Q_n)) / 2
+ready_decomp$s_M_F <- ((ready_decomp$M_n_F / ready_decomp$Q_n) + plm::lag(ready_decomp$M_n_F / ready_decomp$Q_n)) / 2
+ready_decomp$s_M_O <- ((ready_decomp$M_n_O / ready_decomp$Q_n) + plm::lag(ready_decomp$M_n_O / ready_decomp$Q_n)) / 2
 
 
 ready_decomp$s_K_F <- 1 - (ready_decomp$s_L + ready_decomp$s_E_F + ready_decomp$s_M_F)
@@ -82,3 +82,4 @@ write_csv(
   )
 )
 
+rm(ready_decomp, complete_base)

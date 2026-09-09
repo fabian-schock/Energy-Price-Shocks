@@ -353,3 +353,53 @@ gd_pl_fac_oecd <- ggplot((dc_nat_fac_OECD |> filter(country == "PL", as.integer(
   guides(fill = guide_legend())
 
 gd_pl_fac_oecd
+
+
+
+
+
+
+
+
+
+#sector D Decomp-Unterschiede zeigen
+gd_de_2022_figaro <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2022)), aes(x = sector)) +
+  geom_col(aes(y = contribution, fill = component), width = 0.6) +
+  geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
+  geom_errorbar(
+    aes(ymin = g_Y, ymax = g_Y), width = 0.6, color = "black", linewidth = 0.8) +
+  scale_fill_manual(values = factor_colors) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Sectoral growth decomposition in Germany (2022), FIGARO",
+    subtitle = "Contribution by factor, line = total sector output growth",
+    x = "Sector",
+    y = "Contribution in PP",
+    caption = "Data in outputs/decomposition/Sector Decomposition FIGARO.csv",
+    fill = NULL
+  ) +
+  theme_decomposition() +
+  guides(fill = guide_legend())
+
+gd_de_2022_figaro
+
+
+gd_de_2022_oecd <- ggplot((dc_sec_fac_OECD |> filter(country == "DE", year == 2022)), aes(x = sector)) +
+  geom_col(aes(y = contribution, fill = component), width = 0.6) +
+  geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
+  geom_errorbar(
+    aes(ymin = g_Y, ymax = g_Y), width = 0.6, color = "black", linewidth = 0.8) +
+  scale_fill_manual(values = factor_colors) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Sectoral growth decomposition in Germany (2022), OECD",
+    subtitle = "Contribution by factor, line = total sector output growth",
+    x = "Sector",
+    y = "Contribution in PP",
+    caption = "Data in outputs/decomposition/Sector Decomposition OECD.csv",
+    fill = NULL
+  ) +
+  theme_decomposition() +
+  guides(fill = guide_legend())
+
+gd_de_2022_oecd

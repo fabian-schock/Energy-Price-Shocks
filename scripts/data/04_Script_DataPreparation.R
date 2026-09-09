@@ -218,15 +218,48 @@ remove(no_nrg_wide_aggr, En_Int_prc, nrg_bal_aggr)
 
 wide_aggr[wide_aggr == 0] <- NA
 
+#wide_aggr_noNAs <- wide_aggr |>
+  #mutate(P_Y = Y_n / Y_r) |>
+  #select(-QI_r) |>
+  #mutate(Q_r = coalesce(Q_r, Q_n / P_Y))
+
 wide_aggr_noNAs <- wide_aggr |>
-  mutate(P_Y = Y_n / Y_r) |>
-  #mutate(P_Q_Avg = )
-  select(-QI_r) |>
-  mutate(Q_r = coalesce(Q_r, Q_n / P_Y))
+  mutate(
+    P_Y = Y_n / Y_r,
+    P_Q = Q_n / Q_r
+  ) |>
+  # 1. Nationalen Gesamtwert P_Y pro Land & Jahr holen
+  left_join(
+    wide_aggr |> 
+      mutate(P_Y = Y_n / Y_r) |> 
+      filter(sector == "TOTAL") |> 
+      select(country, year, P_Y_nat_total = P_Y),
+    by = c("country", "year")
+  ) |>
+  # 2. EU-Gesamtdurchschnitt von P_Y pro Jahr holen
+  left_join(
+    wide_aggr |> 
+      mutate(P_Y = Y_n / Y_r) |> 
+      filter(sector == "TOTAL") |> 
+      group_by(year) |> 
+      summarise(P_Y_EU_total = mean(P_Y, na.rm = TRUE), .groups = "drop"),
+    by = "year"
+  ) |>
+  # 3. Branchenspezifischen EU-Durchschnitt für P_Q berechnen
+  group_by(sector, year) |>
+  mutate(P_Q_EU_sector = mean(P_Q, na.rm = TRUE)) |>
+  ungroup() |>
+  # 4. Anpassen, zusammenführen und Q_r füllen
+  mutate(
+    P_Q_adj = P_Q_EU_sector * (P_Y_nat_total / P_Y_EU_total),
+    P_Q     = coalesce(P_Q, P_Q_adj),
+    Q_r     = coalesce(Q_r, Q_n / P_Q)
+  ) |>
+  select(-P_Q_EU_sector, -P_Y_nat_total, -P_Y_EU_total, -P_Q_adj)
 
 remove(no_nrg_wide_aggr, En_Int_prc, nrg_bal_aggr)
 
-remove(no_nrg_wide_aggr, En_Int_prc, nrg_bal_aggr)
+
 
 
 complete_base <- wide_aggr_noNAs |>
