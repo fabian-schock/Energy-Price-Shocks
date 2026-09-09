@@ -393,7 +393,9 @@ gd_all_inputs_line <- ggplot(df_em_avg, aes(x = year_num, y = contribution, colo
 gd_all_inputs_line
 
 
+
 #Untereinander decomp zeigen ("in D verschieden aber sonst fast gleich)
+
 
 #sector D Decomp-Unterschiede zeigen (danach?)
 gd_de_2022_figaro <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2022)), aes(x = sector)) +
@@ -519,7 +521,6 @@ gd_e_spliced_line <- ggplot(df_e_spliced, aes(x = year_num, y = contribution, co
       by = 2
     )
   ) +
-g
   labs(
     title = "Spliced Energy Input Contribution (Country Average)",
     subtitle = "Connecting OECD time series (up to 2016) with FIGARO (from 2016 onwards)",
