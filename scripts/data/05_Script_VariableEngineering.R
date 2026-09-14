@@ -6,6 +6,9 @@ complete_base <- read_csv("outputs/datasets/complete base.csv") %>%
   arrange(country, sector, year)
 
 
+summary(complete_base$En_Sh_OECD)
+summary(complete_base$En_Sh_FIGARO)
+
 #Calculate E and M nominal (FIGARO vs. OECD)
 complete <- complete_base |>
   mutate(E_n_F = QI_n * En_Sh_FIGARO,
@@ -18,8 +21,7 @@ complete <- complete_base |>
 
 #Calculate Prices
 complete <- complete |>
-  mutate(P_Q = Q_n/Q_r,
-         P_E_n_F = E_n_F/E_phy,
+  mutate(P_E_n_F = E_n_F/E_phy,
          P_E_n_O = E_n_O/E_phy,
          P_E_r_F = P_E_n_F/P_Q,
          P_E_r_O = P_E_n_O/P_Q,
@@ -59,11 +61,17 @@ ready_decomp$s_K_O <- 1 - (ready_decomp$s_L + ready_decomp$s_E_O + ready_decomp$
 
 #Defining different data sets
 complete <- ready_decomp |>
-  filter(as.integer(as.character(year)) > 1999)
+  filter(as.integer(as.character(year)) > 1999) |>
+  filter(!(country == "RO" & year == 2003),
+         !(country == "BG" & year == 2012),
+         !(country == "HU" & year == 2007))
 
 ready_decomp <- ready_decomp |>
   select(country, sector, year, g_Q, g_Y, g_K, g_L, g_E, s_K_F, s_K_O, s_L, s_E_F, s_E_O, s_M_F, s_M_O, Q_n, Y_n, Y_r, E_n_F, E_n_O, M_n_F, M_n_O) |>
-  filter(as.integer(as.character(year)) > 1999)
+  filter(as.integer(as.character(year)) > 1999) |>
+  filter(!(country == "RO" & year == 2003),
+         !(country == "BG" & year == 2012),
+         !(country == "HU" & year == 2007))
 
 
 write_csv(

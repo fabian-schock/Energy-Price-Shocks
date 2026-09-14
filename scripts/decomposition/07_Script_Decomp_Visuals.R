@@ -4,11 +4,11 @@ library(tidyverse)
 sector_colors <- c(
   "A"        = "#2D6A4F", 
   "B"        = "#4A2E1A", 
-  "C"        = "#457B9D", 
+  "C"        = "#708BAE", 
   "D"        = "#E9C46A", 
   "F"        = "#B34E22", 
   "H"        = "#4F5D65", 
-  "Services" = "#000000"
+  "Services" = "#14233C"
 )
 
 
@@ -29,17 +29,17 @@ theme_decomposition <- function(base_size = 11, base_family = "sans") {
       plot.title = element_text(
         face = "bold", 
         size = rel(1.25), 
-        color = "#111111", 
+        color = "#132029", 
         margin = margin(b = 4)
       ),
       plot.subtitle = element_text(
         size = rel(0.9), 
-        color = "#555555", 
+        color = "#565C66", 
         margin = margin(b = 15)
       ),
       plot.caption = element_text(
         size = rel(0.75), 
-        color = "#777777", 
+        color = "#787E88", 
         hjust = 0, 
         margin = margin(t = 12)
       ),
@@ -55,24 +55,24 @@ theme_decomposition <- function(base_size = 11, base_family = "sans") {
       axis.title.x = element_text(
         size = rel(0.9), 
         face = "bold", 
-        color = "#333333", 
+        color = "#343A44", 
         margin = margin(t = 10)
       ),
       axis.title.y = element_text(
         size = rel(0.9), 
         face = "bold", 
-        color = "#333333", 
+        color = "#343A44", 
         angle = 90, 
         margin = margin(r = 10)
       ),
-      axis.text = element_text(size = rel(0.85), color = "#444444"),
+      axis.text = element_text(size = rel(0.85), color = "#454B55"),
       axis.ticks = element_blank(),
       
       # --- Legende ---
       legend.position = "bottom",
       legend.direction = "horizontal",
       legend.title = element_blank(),
-      legend.text = element_text(size = rel(0.85), color = "#333333"),
+      legend.text = element_text(size = rel(0.85), color = "#343A44"),
       legend.key.size = unit(0.9, "lines"),
       legend.box.margin = margin(t = 20),
       
@@ -83,6 +83,17 @@ theme_decomposition <- function(base_size = 11, base_family = "sans") {
 
 
 #Source tables in long format
+dc_nat_sec <- read_csv("outputs/decomposition/National Sector Decomposition.csv") %>%
+  pivot_longer(
+    cols = c("A", "B", "C", "D", "F", "H", "Services"),
+    names_to = "sector",
+    values_to = "contribution"
+  ) %>%
+  mutate(
+    sector = factor(sector, levels = c("A", "B", "C", "D", "F", "H", "Services"))
+  )
+
+
 dc_sec_fac_FIGARO <- read_csv("outputs/decomposition/Sector Decomposition FIGARO.csv") %>%
   pivot_longer(
     cols = starts_with("c_"),
@@ -227,8 +238,8 @@ dc_nat_fac_comb <- read_csv("outputs/decomposition/National Factor Decomposition
 #Plots
 #====================================================
 
-#General
-#-------
+#Factors National
+#---------------
 
 #Factor Timeline Germany 01-24
 gd_de_fac <- ggplot((dc_nat_fac_comb |> filter(country == "DE")), aes(x = year)) +
@@ -250,6 +261,17 @@ gd_de_fac <- ggplot((dc_nat_fac_comb |> filter(country == "DE")), aes(x = year))
   guides(fill = guide_legend())
 
 gd_de_fac
+
+
+ggsave(
+  filename = "decomp_de_fac.png",
+  path = "outputs/visuals/decomposition/national factor",
+  plot = gd_de_fac,        # Wenn weggelassen, wird der letzte Plot genommen
+  width = 10,               # Breite
+  height = 6,               # Höhe
+  units = "in",             # Einheiten: "in" (Inches), "cm" oder "mm"
+  dpi = 300                 # 300 DPI für gestochen scharfe Bildqualität
+)
 
 
 
@@ -275,6 +297,18 @@ gd_pl_fac <- ggplot((dc_nat_fac_comb |> filter(country == "PL")), aes(x = year))
 gd_pl_fac
 
 
+ggsave(
+  filename = "decomp_pl_fac.png",
+  path = "outputs/visuals/decomposition/national factor",
+  plot = gd_pl_fac,
+  width = 10,               
+  height = 6,               
+  units = "in",       
+  dpi = 300                 
+)
+
+
+
 #Factor Timeline Avg 01-24
 gd_avg_fac <- ggplot((dc_nat_fac_comb |> group_by(year, component) |>
                               summarise(contribution = mean(contribution, na.rm = TRUE), g_Y = mean(g_Y), .groups = "drop")), aes(x = year)) +
@@ -296,6 +330,16 @@ gd_avg_fac <- ggplot((dc_nat_fac_comb |> group_by(year, component) |>
   guides(fill = guide_legend())
 
 gd_avg_fac
+
+ggsave(
+  filename = "decomp_EU_fac.png",
+  path = "outputs/visuals/decomposition/national factor",
+  plot = gd_avg_fac,
+  width = 10,               
+  height = 6,               
+  units = "in",       
+  dpi = 300                 
+)
 
 
 #Four Countries Factor Timeline
@@ -361,153 +405,114 @@ gd_4countries
 
 
 
-#E Input Verlauf zeigen (nur Figaro)
-gd_E_line <- ggplot(dc_nat_fac_FIGARO %>%
-                      filter(component == "Energy input") %>% group_by(year, component) %>%
-                      summarise(contribution = mean(contribution, na.rm = TRUE), .groups = "drop"), aes(x = year, y = contribution, color = component)) +
-  geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2) +
-  scale_color_manual(values = factor_colors) +
-  scale_y_continuous(labels = scales::percent) +
-  scale_x_continuous(
-    breaks = seq(
-      min(as.numeric(as.character(dc_nat_fac_FIGARO$year)), na.rm = TRUE), 
-      max(as.numeric(as.character(dc_nat_fac_FIGARO$year)), na.rm = TRUE), 
-      by = 2
-    )
-  ) +
-  labs(
-    title = "Energy Input Contribution over time (country average)",
-    subtitle = "Average growth contributions from Energy inputs",
-    x = "Year",
-    y = "Contribution in PP (Mean)",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv"
-  ) +
-  theme_decomposition() +
-  guides(color = guide_legend(nrow = 1))
+#Sector Contributions National
+#--------------------
 
-gd_E_line
-
-
-
-
-#Show comparison between Figaro and OECD
-#---------------------------------------
-
-#E Input Timeline
-df_em_avg <- bind_rows(
-  dc_nat_fac_FIGARO %>% mutate(source = "FIGARO"),
-  dc_nat_fac_OECD   %>% mutate(source = "OECD")
-) %>%
-  filter(component == "Energy input") %>%
-  group_by(source, year, component) %>%
+#Europe Average
+df_sec_avg <- dc_nat_sec %>%
+  # Europa-Durchschnitt berechnen
+  group_by(year, sector) %>%
   summarise(
     contribution = mean(contribution, na.rm = TRUE),
     .groups = "drop"
   ) %>%
-  mutate(year_num = as.numeric(as.character(year)))
+  
+  # Gesamtwachstum als Summe der sauberen Sektor-Durchschnitte
+  group_by(year) %>%
+  mutate(g_Y = sum(contribution)) %>%
+  ungroup()
 
-comp_colors <- c("FIGARO" = "#E9C46A", "OECD" = "#872659")
-
-gd_all_inputs_line <- ggplot(df_em_avg, aes(x = year_num, y = contribution, color = source)) +
+gd_sec_avg <- ggplot(df_sec_avg, aes(x = year)) +
+  # Gestapelte Sektor-Balken
+  geom_col(aes(y = contribution, fill = sector), width = 0.6) +
   geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2) +
-  scale_color_manual(values = comp_colors) +
+  
+  # Querstrich für Gesamtwachstum (g_Y)
+  geom_errorbar(
+    aes(ymin = g_Y, ymax = g_Y),
+    width = 0.6, color = "red", linewidth = 0.6
+  ) +
+  
+  scale_fill_manual(values = sector_colors) +
   scale_y_continuous(labels = scales::percent) +
   scale_x_continuous(
     breaks = seq(
-      min(df_em_avg$year_num), 
-      max(df_em_avg$year_num), 
+      min(df_sec_avg$year, na.rm = TRUE),
+      max(df_sec_avg$year, na.rm = TRUE),
       by = 2
     )
   ) +
   labs(
-    title = "Energy Input Contribution by Source (Country Average)",
-    subtitle = "Comparing average FIGARO vs. OECD trajectories for Energy inputs",
+    title = "Yearly growth decomposition by sector, Europe Average",
+    subtitle = "Contribution by sector, line = total output growth",
     x = "Year",
-    y = "Contribution in PP (Mean)",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv & National Factor Decomposition OECD.csv",
-    color = NULL
+    y = "Contribution in PP",
+    caption = "Data in outputs/decomposition/National Sector Decomposition.csv",
+    fill = NULL
   ) +
   theme_decomposition() +
-  guides(color = guide_legend(nrow = 1))
+  guides(fill = guide_legend(nrow = 1))
 
-gd_all_inputs_line
-
-
+gd_sec_avg
 
 
-#Dataset Splice
-df_e_spliced <- bind_rows(
-  dc_nat_fac_OECD   %>% filter(as.numeric(as.character(year)) <= 2016) %>% mutate(source = "OECD (<=2016)"),
-  dc_nat_fac_FIGARO %>% filter(as.numeric(as.character(year)) >= 2016) %>% mutate(source = "FIGARO (>=2016)")
-) %>%
-  filter(component == "Energy input") %>%
-  group_by(source, year, component) %>%
-  summarise(
-    contribution = mean(contribution, na.rm = TRUE),
-    .groups = "drop"
-  ) %>%
-  mutate(
-    year_num = as.numeric(as.character(year)),
-    # Reihenfolge in der Legende festlegen
-    source = factor(source, levels = c("OECD (<=2016)", "FIGARO (>=2016)"))
-  )
-
-spliced_colors <- c(
-  "OECD (<=2016)"   = "#872659", # Lila
-  "FIGARO (>=2016)" = "#E9C46A"  # Gelb
+ggsave(
+  filename = "decomp_EU_sec.png",
+  path = "outputs/visuals/decomposition/national sector",
+  plot = gd_sec_avg,
+  width = 10,               
+  height = 6,               
+  units = "in",       
+  dpi = 300                 
 )
 
-gd_e_spliced_line <- ggplot(df_e_spliced, aes(x = year_num, y = contribution, color = source, group = source)) +
+
+#Germany
+df_sec_de <- dc_nat_sec %>%
+  filter(country == "DE") %>%
+  group_by(year) %>%
+  mutate(g_Y = sum(contribution, na.rm = TRUE)) %>%
+  ungroup()
+
+gd_sec_de <- ggplot(df_sec_de, aes(x = year)) +
+  # Gestapelte Sektor-Balken
+  geom_col(aes(y = contribution, fill = sector), width = 0.6) +
   geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2) +
   
-  # Farben & Achsen
-  scale_color_manual(values = spliced_colors) +
+  # Querstrich für Gesamtwachstum (g_Y)
+  geom_errorbar(
+    aes(ymin = g_Y, ymax = g_Y),
+    width = 0.6, color = "red", linewidth = 0.6
+  ) +
+  
+  scale_fill_manual(values = sector_colors) +
   scale_y_continuous(labels = scales::percent) +
   scale_x_continuous(
     breaks = seq(
-      min(df_e_spliced$year_num), 
-      max(df_e_spliced$year_num), 
+      min(df_sec_de$year, na.rm = TRUE),
+      max(df_sec_de$year, na.rm = TRUE),
       by = 2
     )
   ) +
   labs(
-    title = "Spliced Energy Input Contribution (Country Average)",
-    subtitle = "Connecting OECD time series (up to 2016) with FIGARO (from 2016 onwards)",
+    title = "Yearly growth decomposition by sector, Germany",
+    subtitle = "Contribution by sector, line = total output growth",
     x = "Year",
-    y = "Contribution in PP (Mean)",
-    caption = "Data in outputs/decomposition/National Factor Decomposition FIGARO.csv & OECD.csv",
-    color = NULL
+    y = "Contribution in PP",
+    caption = "Data in outputs/decomposition/National Sector Decomposition.csv",
+    fill = NULL
   ) +
   theme_decomposition() +
-  guides(color = guide_legend(nrow = 1))
+  guides(fill = guide_legend(nrow = 1))
 
-gd_e_spliced_line
-
-
-
-
-#regression in anderem script
+gd_sec_de
 
 
 
 
-#Sector Differences
-#------------------
 
-#National Sector Timeline (DIfferent Countries)
-
-#Sectoral Factor Timeline e.g. in DE
-
-
-
+#Sectoral Factor Timeline/Single Year e.g. in DE
 #-----------------------------------
-#Sectoral Details???? D ausschließen?
 #Germany
 gd_de_2019 <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2019)), aes(x = sector)) +
   geom_col(aes(y = contribution, fill = component), width = 0.6) +
@@ -530,7 +535,7 @@ gd_de_2019 <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2019)
 gd_de_2019
 
 
-gd_de_2022_figaro <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2022)), aes(x = sector)) +
+gd_de_2022 <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2022)), aes(x = sector)) +
   geom_col(aes(y = contribution, fill = component), width = 0.6) +
   geom_hline(yintercept = 0, color = "gray50", linewidth = 0.5) +
   geom_errorbar(
@@ -548,7 +553,17 @@ gd_de_2022_figaro <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year =
   theme_decomposition() +
   guides(fill = guide_legend())
 
-gd_de_2022_figaro
+gd_de_2022
+
+ggsave(
+  filename = "decomp_DE_fac_2022.png",
+  path = "outputs/visuals/decomposition/sector factor",
+  plot = gd_de_2022,
+  width = 9,               
+  height = 5,               
+  units = "in",       
+  dpi = 300                 
+)
 
 
 gd_de_2023_figaro <- ggplot((dc_sec_fac_FIGARO |> filter(country == "DE", year == 2023)), aes(x = sector)) +
