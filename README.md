@@ -4,6 +4,7 @@ This project investigates the effects of energy price shocks on economic growth 
 
 Using a panel dataset covering EU countries and economic sectors, the analysis examines how energy price shocks affect sectoral economic performance and whether these effects differ across industries. The project combines data from multiple Eurostat sources and applies econometric methods to investigate both contemporaneous and dynamic effects.
 
+<br>
 
 Where does the data come from?
 
@@ -18,7 +19,6 @@ https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/naio_10_fcp_ip2?fo
 https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/naio_10_fcp_ip3?format=TSV&compressed=true
 https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/naio_10_fcp_ip4?format=TSV&compressed=true 
 	4 zip files, put into „data/figaro raw“ and then extract
-<br>
 <br>
 
 Other files (if necessary):
