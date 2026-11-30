@@ -1,3 +1,10 @@
+# Energy Price Shocks and Economic Growth: An Empirical Analysis across European Sectors
+
+This project investigates the effects of energy price shocks on economic growth across European industries, with a particular focus on the economic consequences of the energy crisis following Russia's invasion of Ukraine in 2022.
+
+Using a panel dataset covering EU countries and economic sectors, the analysis examines how energy price shocks affect sectoral economic performance and whether these effects differ across industries. The project combines data from multiple Eurostat sources and applies econometric methods to investigate both contemporaneous and dynamic effects.
+
+
 Where does the data come from?
 
 
