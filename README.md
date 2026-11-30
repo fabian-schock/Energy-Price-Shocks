@@ -1,8 +1,3 @@
-What Libraries are necessary?
-
-Renv::restore in the “Run_Scripts.R” file will give you all packages
-<br>
-<br>
 Where does the data come from?
 
 
